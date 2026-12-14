@@ -55,3 +55,13 @@ The following algorithms are implemented adhering to the `river` library interfa
 ## Disclaimer
 
 This code is provided for educational and research purposes only. It is not intended for use in actual financial trading and does not constitute investment advice.
+
+## Causal preprocessing correction
+
+`prepare_stock_data` no longer fits a scaler on the complete sequence. By default, `pct_change_norm` now contains raw percentage returns; the name is retained for existing callers. To use scaling, fit a scaler on a separate historical training window and pass it as `scaler=`; preprocessing only calls `transform`. Never fit on the evaluation stream or revisit earlier predictions after seeing future prices.
+
+`HL` and `OC` are OHLC bar-price proxies, not bid/ask quote midpoints. Recorded notebook outputs have been cleared: changing the scale invalidates prior hyperparameters and results. Retune using historical training/validation periods, then rerun prequential evaluation with a persistence baseline before reporting metrics. Directional symmetry in `evaluation.py` compares successive predictions with successive outcomes; it does not directly measure forecast direction against the last observed price.
+
+Regression checks: `python -m pytest -q` (requires numpy, pandas, scikit-learn and pytest).
+
+The tested Python 3.12 CPU-check package versions are recorded in `requirements-checks.txt`. This is separate from the full notebook/training dependency environment.
